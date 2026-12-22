@@ -1,3 +1,9 @@
+## [9.1.0](https://github.com/nfroidure/yhttperror/compare/v9.0.2...v9.1.0) (2026-12-22)
+
+### Features
+
+* **core:** allow handling any throwed value ([84bf055](https://github.com/nfroidure/yhttperror/commit/84bf0553e39aec83bb3907d9a116d5c1beadbd79))
+
 ## [9.0.2](https://github.com/nfroidure/yhttperror/compare/v9.0.1...v9.0.2) (2026-04-07)
 
 ## [9.0.1](https://github.com/nfroidure/yhttperror/compare/v9.0.0...v9.0.1) (2026-03-30)

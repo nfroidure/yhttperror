@@ -1,3 +1,4 @@
+import { castToError } from 'yerror';
 import { looksLikeAYErrorCode, YError, type YErrorDebug } from 'yerror';
 
 export type YHTTPErrorCode = number;
@@ -67,16 +68,18 @@ class YHTTPError<
    */
 
   static wrap<C extends string, CC extends string>(
-    err: Error | YError<CC> | YHTTPError<CC>,
+    err: Error | YError<CC> | YHTTPError<CC> | unknown,
     errorCode?: C,
     debug?: YErrorDebug<C>,
     httpCode?: number | string,
   ): YHTTPError<C> {
-    const wrappedErrorIsACode = looksLikeAYErrorCode(err.message);
+    const castedErr = castToError(err);
+
+    const wrappedErrorIsACode = looksLikeAYErrorCode(castedErr.message);
 
     if (!errorCode) {
       if (wrappedErrorIsACode) {
-        errorCode = err.message as C;
+        errorCode = castedErr.message as C;
       } else {
         errorCode = 'E_UNEXPECTED' as C;
       }
@@ -86,8 +89,8 @@ class YHTTPError<
       typeof httpCode === 'number' ? httpCode : 500,
       errorCode,
       debug,
-      looksLikeAYHTTPError(err) ? err.headers : {},
-      { cause: err },
+      looksLikeAYHTTPError(castedErr) ? castedErr.headers : {},
+      { cause: castedErr },
     );
   }
 
@@ -108,13 +111,13 @@ class YHTTPError<
    */
 
   static cast<C extends string, CC extends string>(
-    err: Error | YError<CC>,
+    err: Error | YError<CC> | unknown,
     errorCode?: C,
     debug?: YErrorDebug<C>,
     httpCode?: number | string,
   ): YHTTPError<C> {
-    if (looksLikeAYHTTPError(err)) {
-      return err as YHTTPError;
+    if (looksLikeAYHTTPError(castToError(err))) {
+      return err as YHTTPError<C>;
     }
     return YHTTPError.wrap(err, errorCode, debug, httpCode);
   }
@@ -135,12 +138,12 @@ class YHTTPError<
    * The wrapped error
    */
   static bump<C extends string, CC extends string>(
-    err: Error | YError<CC>,
+    err: Error | YError<CC> | unknown,
     errorCode?: C,
     debug?: YErrorDebug<C>,
     httpCode?: number | string,
   ): YHTTPError<C> {
-    if (looksLikeAYHTTPError(err)) {
+    if (looksLikeAYHTTPError(castToError(err))) {
       return YHTTPError.wrap(
         err,
         errorCode,
